@@ -1,0 +1,29 @@
+# Secrets, Vaults & Network Directories (NEVER COMMIT)
+*.bin
+*.dat
+*.tok
+*.bak
+directory.json
+net.prefs.json
+
+# Runtime & User Data
+downloads/
+storage/
+personal/
+plugins_active/
+plugins_staging/
+plugins_data/
+profiles/
+
+# Local Demos & Media
+demo_portable/
+backup-custom-l2/
+*.mp4
+*.log
+
+# Node & OS
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+release_v1/

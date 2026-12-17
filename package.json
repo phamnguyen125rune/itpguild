@@ -1,0 +1,27 @@
+{
+  "name": "itpguild",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "ITP — Serverless LAN P2P Encrypted Messenger, High-Speed Pull File Transfer & Sandboxed Plugin Platform",
+  "author": "phamnguyen125rune",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node client/app.mjs ui",
+    "ui:alt": "node client/app.mjs ui --ui-dir ui_alt",
+    "cli": "node client/app.mjs start"
+  },
+  "keywords": [
+    "p2p",
+    "lan",
+    "tls13",
+    "e2ee",
+    "messaging",
+    "file-transfer",
+    "plugins",
+    "nodejs"
+  ]
+}

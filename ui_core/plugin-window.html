@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITP · Cửa sổ Tiện ích Độc lập</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #161d24;
+      --border: #2a3540;
+      --text: #e6edf3;
+      --muted: #8b9bb0;
+      --accent: #1f8f6e;
+      --warn: #d94c4c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px;
+      display: flex; flex-direction: column;
+    }
+    .win-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .win-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .pill {
+      font-size: 11px; padding: 2px 8px; border-radius: 99px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+    }
+    .room-select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 12px;
+    }
+    .win-warn {
+      padding: 6px 14px; background: rgba(217, 76, 76, 0.16); border-bottom: 1px solid rgba(217, 76, 76, 0.4);
+      color: #fca5a5; font-size: 12px;
+    }
+    .hidden { display: none !important; }
+    iframe { flex: 1; width: 100%; border: none; background: var(--bg); }
+  </style>
+</head>
+<body>
+  <header class="win-head">
+    <div class="win-title">
+      <span id="winPluginTitle">ITP Plugin Window</span>
+      <span id="winModePill" class="pill">Core Sandbox</span>
+    </div>
+    <div>
+      <select id="winRoomSelect" class="room-select" title="Chọn phòng để tương tác"></select>
+    </div>
+  </header>
+  <div id="winWarnBar" class="win-warn hidden"></div>
+  <iframe id="winSandboxFrame" sandbox="allow-scripts" title="ITP Standalone Plugin"></iframe>
+
+  <script src="/core/error-catalog.js"></script>
+  <script src="/core/bridge.js"></script>
+  <script src="/core/plugin-runner.js"></script>
+  <script src="/core/plugin-window.js"></script>
+</body>
+</html>

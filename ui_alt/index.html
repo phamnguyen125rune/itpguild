@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITP · Giao diện Tối giản (FE 2)</title>
+  <link rel="stylesheet" href="/vendor/fontawesome/css/fontawesome.min.css" />
+  <link rel="stylesheet" href="/vendor/fontawesome/css/solid.min.css" />
+  <link rel="stylesheet" href="/vendor/fontawesome/css/regular.min.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="unlockOverlay" class="overlay hidden">
+    <form id="enrollForm" class="card hidden">
+      <h2><i class="fa-solid fa-ticket"></i> Kích hoạt ITP (FE 2)</h2>
+      <p class="muted">Lần đầu tham gia · Lưu danh tính cục bộ sau khi kích hoạt</p>
+      <label>Nhập mã số tham dự (0-9)
+        <input id="enrollCodeInput" type="password" autocomplete="off" maxlength="24" placeholder="Nhập mã số tham dự..." />
+      </label>
+      <label>Tên tự đặt (bỏ trống = unknown...)
+        <input id="enrollNameInput" type="text" autocomplete="off" maxlength="48" placeholder="Ví dụ: Cáo Bạc, Minh..." />
+      </label>
+      <label>PIN mở kho (tùy chọn)
+        <input id="enrollPinInput" type="password" autocomplete="off" placeholder="Để trống nếu mặc định..." />
+      </label>
+      <div id="enrollErr" class="err"></div>
+      <button type="submit" class="btn primary full"><i class="fa-solid fa-key"></i> Xác nhận &amp; Vào mạng</button>
+    </form>
+    <form id="unlockForm" class="card">
+      <h2><i class="fa-solid fa-shield-halved"></i> Mở khóa ITP (FE 2)</h2>
+      <p class="muted">Giải mã kho vào RAM · Không lưu lịch sử dòng lệnh</p>
+      <label>PIN mở kho
+        <input id="pinInput" type="password" autocomplete="off" placeholder="Để trống nếu mặc định..." />
+      </label>
+      <label>Mật khẩu phòng (--conn-pass, nếu có)
+        <input id="connPassInput" type="password" autocomplete="off" placeholder="Không bắt buộc..." />
+      </label>
+      <div id="unlockErr" class="err"></div>
+      <button type="submit" class="btn primary full"><i class="fa-solid fa-unlock-keyhole"></i> Mở phiên</button>
+    </form>
+  </div>
+
+  <div id="appShell" class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot online"></span>
+        <strong id="meName">ITP</strong>
+        <span id="meVer" class="pill">v0</span>
+        <button id="myAddrBtn" type="button" class="pill btn-pill hidden" title="Sao chép IP:Port"></button>
+      </div>
+      <nav class="tabs">
+        <button type="button" class="tab active" data-tab="chat"><i class="fa-solid fa-comments"></i> Chat</button>
+        <button type="button" class="tab" data-tab="shelves"><i class="fa-solid fa-hard-drive"></i> Kho</button>
+        <button type="button" class="tab" data-tab="plugins"><i class="fa-solid fa-puzzle-piece"></i> Plugin <span id="plgDot" class="badge-dot hidden"></span></button>
+        <button type="button" class="tab" data-tab="tools"><i class="fa-solid fa-toolbox"></i> Cá nhân &amp; Nhật ký</button>
+      </nav>
+      <div class="actions">
+        <button id="syncBtn" type="button" class="btn small" title="Quét LAN & đồng bộ danh bạ"><i class="fa-solid fa-arrows-rotate"></i> Sync</button>
+        <button id="switchFeBtn" type="button" class="btn small" title="Chuyển về FE 1 (Giao diện Mặc định)"><i class="fa-solid fa-layer-group"></i> Dùng FE 1</button>
+        <button id="panicBtn" type="button" class="btn small warn" title="Xóa trắng RAM chat"><i class="fa-solid fa-broom"></i> Panic</button>
+        <button id="lockBtn" type="button" class="btn small" title="Khóa màn hình"><i class="fa-solid fa-lock"></i></button>
+      </div>
+    </header>
+
+    <div id="bannerMsg" class="banner hidden"></div>
+
+    <!-- TAB CHAT -->
+    <section id="tab-chat" class="workspace">
+      <aside class="sidebar">
+        <div class="side-head">
+          <input id="searchInput" type="search" placeholder="Tìm bạn / nhóm..." />
+          <button id="connectBtn" type="button" class="btn small primary"><i class="fa-solid fa-plus"></i> Nối</button>
+        </div>
+        <form id="connectForm" class="inline-box hidden">
+          <input id="connIdInput" type="text" placeholder="ID (vd: bob)" required />
+          <input id="connAddrInput" type="text" placeholder="IP:Port (tùy chọn)" />
+          <div class="row">
+            <button type="submit" class="btn small primary">Kết nối</button>
+            <button id="cancelConnectBtn" type="button" class="btn small">Hủy</button>
+          </div>
+        </form>
+        <div class="side-list">
+          <div class="sec-label">Bạn bè (1-1)</div>
+          <div id="peerList" class="list"></div>
+          <div class="sec-label">Nhóm</div>
+          <div id="groupList" class="list"></div>
+        </div>
+        <div id="diskFooter" class="side-foot muted">downloads: 0 B</div>
+      </aside>
+
+      <main class="main">
+        <div class="room-bar">
+          <div>
+            <strong id="roomTitle">Chọn phòng bên trái</strong>
+            <span id="roomMeta" class="pill hidden"></span>
+          </div>
+          <div class="row" id="roomTools">
+            <button id="trustBtn" type="button" class="btn small hidden"><i class="fa-solid fa-user-check"></i> Tin cậy</button>
+            <button id="clearRoomBtn" type="button" class="btn small hidden"><i class="fa-solid fa-eraser"></i> Xóa phòng</button>
+          </div>
+        </div>
+
+        <div id="msgList" class="msg-list"></div>
+
+        <form id="composerForm" class="composer">
+          <button id="offerFileBtn" type="button" class="btn small" disabled title="Rao file"><i class="fa-solid fa-paperclip"></i></button>
+          <select id="pluginQuickSelect" class="mini-sel" disabled title="Mở plugin UI trong phòng này"></select>
+          <button id="openPluginBtn" type="button" class="btn small" disabled title="Mở Popup Plugin"><i class="fa-solid fa-puzzle-piece"></i></button>
+          <input id="msgInput" type="text" disabled placeholder="Chọn phòng để nhắn tin..." autocomplete="off" />
+          <button id="sendBtn" type="submit" class="btn small primary" disabled>Gửi</button>
+        </form>
+      </main>
+    </section>
+
+    <!-- TAB KHO (SHELVES) -->
+    <section id="tab-shelves" class="workspace hidden">
+      <aside class="sidebar">
+        <div class="side-head">
+          <select id="shelfScopeSelect" class="mini-sel" style="flex:1">
+            <option value="local">Kho máy tôi</option>
+          </select>
+          <button id="shelfRefreshBtn" type="button" class="btn small"><i class="fa-solid fa-arrows-rotate"></i></button>
+        </div>
+        <div id="shelfNavList" class="side-list list"></div>
+      </aside>
+      <main class="main pad">
+        <div class="row-between">
+          <strong id="shelfHeading">Chọn một kho bên trái</strong>
+          <div class="row">
+            <button id="shelfMkdirBtn" type="button" class="btn small hidden">+ Thư mục</button>
+            <button id="shelfUploadBtn" type="button" class="btn small primary hidden">Tải file lên</button>
+            <input id="shelfFileInput" type="file" class="hidden" />
+          </div>
+        </div>
+        <div id="shelfEntries" class="entries-list"></div>
+      </main>
+    </section>
+
+    <!-- TAB PLUGIN -->
+    <section id="tab-plugins" class="workspace hidden">
+      <aside class="sidebar">
+        <div class="side-head">
+          <button id="plgImportBtn" type="button" class="btn small primary" style="flex:1"><i class="fa-solid fa-file-import"></i> Nạp .mjs</button>
+          <button id="plgGuideBtn" type="button" class="btn small" title="Hướng dẫn &amp; Prompt AI"><i class="fa-solid fa-book-open"></i> AI</button>
+          <input id="plgFileInput" type="file" accept=".mjs,.js" class="hidden" />
+          <button id="plgRefreshBtn" type="button" class="btn small"><i class="fa-solid fa-arrows-rotate"></i></button>
+        </div>
+        <div class="side-list">
+          <div class="sec-label">Danh mục LAN &amp; Admin ký</div>
+          <div id="plgCatalogList" class="list"></div>
+          <div class="sec-label">Staging (Chờ duyệt)</div>
+          <div id="plgStagedList" class="list"></div>
+          <div class="sec-label">Đã duyệt (Active)</div>
+          <div id="plgActiveList" class="list"></div>
+        </div>
+      </aside>
+      <main class="main pad">
+        <div id="plgDetailPane" class="muted">Chọn một plugin bên trái để xem chi tiết, kiểm tra mã nguồn hoặc duyệt chạy.</div>
+      </main>
+    </section>
+
+    <!-- TAB CÔNG CỤ (CÁ NHÂN, NHẬT KÝ, TẢI VỀ, CÀI ĐẶT) -->
+    <section id="tab-tools" class="workspace hidden pad-grid">
+      <div class="panel">
+        <h3><i class="fa-solid fa-sliders"></i> Cài đặt phiên &amp; Giao diện</h3>
+        <label>Tự xóa tin RAM (TTL)
+          <select id="ttlSelect" class="mini-sel">
+            <option value="0">Tắt</option>
+            <option value="30000">30 giây</option>
+            <option value="300000">5 phút</option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="toolSwitchFeBtn" type="button" class="btn small primary">Chuyển sang FE 1 (Đầy đủ)</button>
+          <button id="toolSwitchModeBtn" type="button" class="btn small">Đổi App ↔ Tab Web</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3><i class="fa-solid fa-id-card"></i> Kho cá nhân (personal/)</h3>
+        <form id="personalForm" class="stack">
+          <input id="perDisplayName" type="text" maxlength="48" placeholder="Tên tự đặt (mặc định unknown...)" />
+          <input id="perStatus" type="text" placeholder="Trạng thái ngắn..." />
+          <input id="perBio" type="text" placeholder="Giới thiệu..." />
+          <textarea id="perBoard" rows="4" placeholder="Nội dung board.md..."></textarea>
+          <button type="submit" class="btn small primary">Lưu cá nhân</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3><i class="fa-solid fa-book"></i> Nhật ký &amp; Downloads</h3>
+        <label class="row">
+          <input id="journalToggleChk" type="checkbox" />
+          <span>Ghi nhật ký NDJSON ra đĩa</span>
+        </label>
+        <div id="downloadsBox" class="stack"></div>
+        <button id="clearDlBtn" type="button" class="btn small warn">Dọn sạch downloads/</button>
+      </div>
+
+      <div class="panel">
+        <h3><i class="fa-solid fa-triangle-exclamation"></i> Tự hủy khẩn cấp</h3>
+        <label class="row">
+          <input id="sdKeepNotebookChk" type="checkbox" checked />
+          <span>Giữ trang nhớ (notebook_saved)</span>
+        </label>
+        <div class="row">
+          <button id="sdLvl1Btn" type="button" class="btn small">Cấp 1: Xóa RAM</button>
+          <button id="sdLvl2Btn" type="button" class="btn small warn">Cấp 2: Xóa danh tính</button>
+          <button id="sdLvl3Btn" type="button" class="btn small warn">Cấp 3: Tự hủy sạch</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Popup Plugin Core -->
+  <div id="pluginPopupOverlay" class="overlay hidden">
+    <div class="card wide">
+      <div class="row-between">
+        <strong id="pluginPopupTitle">Plugin</strong>
+        <div class="row">
+          <button id="openPluginWinBtn" type="button" class="btn small"><i class="fa-solid fa-window-restore"></i> Mở cửa sổ riêng</button>
+          <button id="closePluginPopupBtn" type="button" class="btn small"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <iframe id="pluginSandboxFrame" class="plg-frame" sandbox="allow-scripts" title="Plugin Frame"></iframe>
+    </div>
+  </div>
+
+  <script src="/core/error-catalog.js"></script>
+  <script src="/core/bridge.js"></script>
+  <script src="/core/plugin-runner.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
